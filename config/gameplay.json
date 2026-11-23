@@ -1,0 +1,19 @@
+{
+  "movement": {
+    "speed_px_per_second": 260,
+    "jump_velocity_px_per_second": -440,
+    "gravity_px_per_second_squared": 1100,
+    "acceleration_px_per_second_squared": 2200,
+    "air_control_multiplier": 0.8,
+    "coyote_seconds": 0.1,
+    "jump_buffer_seconds": 0.1
+  },
+  "input": {
+    "stick_deadzone": 0.22
+  },
+  "round": {
+    "countdown_seconds": 3,
+    "run_seconds": 75,
+    "results_seconds": 3
+  }
+}
