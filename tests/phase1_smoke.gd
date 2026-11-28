@@ -4,9 +4,11 @@ const JOYPADS := [0, 1, 2, 3]
 const TAKEOFFS := [291, 630, 833, 1155, 1347]
 const WORKSHOP := preload("res://scenes/workshop.tscn")
 
+# シーンツリーの初期化後にテストを開始する。
 func _initialize() -> void:
 	call_deferred("_run")
 
+# 4 台分の合成入力で、個別操作からゴール、脱落、次のラウンド、時間切れまでを検証する。
 func _run() -> void:
 	var workshop := WORKSHOP.instantiate()
 	root.add_child(workshop)
@@ -91,6 +93,7 @@ func _run() -> void:
 	print("PASS: four independent gamepads, jumping, spike death, fall death, goal, round reset, timeout")
 	quit()
 
+# 指定のコントローラーに横移動を入力する。方向を 0 にすると入力を解除する。
 func _move(device: int, direction: int, dpad := false) -> void:
 	if dpad:
 		_send_button(device, JOY_BUTTON_DPAD_LEFT, direction < 0)
@@ -103,10 +106,12 @@ func _move(device: int, direction: int, dpad := false) -> void:
 	event.axis_value = direction
 	Input.parse_input_event(event)
 
+# 指定のコントローラーでジャンプボタンを押してすぐに離す。
 func _jump(device: int) -> void:
 	_send_button(device, JOY_BUTTON_A, true)
 	_send_button(device, JOY_BUTTON_A, false)
 
+# 押下または解放のボタンイベントを Godot の入力処理に渡す。
 func _send_button(device: int, button: JoyButton, pressed: bool) -> void:
 	var event := InputEventJoypadButton.new()
 	event.device = device
@@ -114,6 +119,7 @@ func _send_button(device: int, button: JoyButton, pressed: bool) -> void:
 	event.pressed = pressed
 	Input.parse_input_event(event)
 
+# 条件を満たさなければ、失敗の理由を出力して終了コード 1 で終了する。
 func _require(condition: bool, message: String) -> bool:
 	if not condition:
 		printerr("FAIL: ", message)

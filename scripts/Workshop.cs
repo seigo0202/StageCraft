@@ -40,6 +40,7 @@ public partial class Workshop : Node2D
     private double _timeRemaining; // 走行の制限時間までの残り秒数。
     private double _phaseRemaining; // カウントダウンまたは結果表示が終わるまでの残り秒数。
 
+    // 設定を読み込み、コースの当たり判定、プレイヤー、入力を準備して初回ラウンドを始める。
     public override void _Ready()
     {
         try
@@ -84,12 +85,14 @@ public partial class Workshop : Node2D
         StartRound();
     }
 
+    // シーンを離れるときに、コントローラーの接続通知を解除する。
     public override void _ExitTree()
     {
         if (_input is not null)
             Input.JoyConnectionChanged -= OnJoyConnectionChanged;
     }
 
+    // 走行中のジャンプ入力を、操作したプレイヤーの次回の物理更新に渡す。
     public override void _Input(InputEvent input)
     {
         if (_phase != Phase.Running)
@@ -100,6 +103,7 @@ public partial class Workshop : Node2D
             _players[player].QueueJump();
     }
 
+    // 物理フレームごとにプレイヤーとタイマーを更新し、ラウンドの状態を切り替える。
     public override void _PhysicsProcess(double delta)
     {
         // カウントダウン中と結果表示中は、走行時間もプレイヤーも進めない。
@@ -144,12 +148,14 @@ public partial class Workshop : Node2D
         QueueRedraw();
     }
 
+    // コースを描画し、その上にラウンドやプレイヤーの情報を重ねる。
     public override void _Draw()
     {
         DrawCourse();
         DrawHud();
     }
 
+    // 接続変更を反映し、空いた枠があれば接続済みの未割り当てコントローラーを割り当てる。
     private void OnJoyConnectionChanged(long device, bool connected)
     {
         _input.UpdateDevice(device, connected);
@@ -161,6 +167,7 @@ public partial class Workshop : Node2D
         QueueRedraw();
     }
 
+    // ラウンド番号を進め、タイマーと各プレイヤーの開始位置を初期化する。
     private void StartRound()
     {
         _round++;
@@ -176,12 +183,14 @@ public partial class Workshop : Node2D
         }
     }
 
+    // 左上座標で定義された矩形を、中心座標を使う矩形の当たり判定に変換する。
     private static CollisionShape2D CreateShape(Rect2 bounds) => new()
     {
         Position = bounds.GetCenter(),
         Shape = new RectangleShape2D { Size = bounds.Size }
     };
 
+    // 走行中に指定範囲へ入ったプレイヤーの結果を、ゴールまたは脱落として確定する。
     private void AddTrigger(Rect2 bounds, Runner.Result result)
     {
         var trigger = new Area2D { CollisionLayer = 0, CollisionMask = 2, Monitorable = false };
@@ -195,6 +204,7 @@ public partial class Workshop : Node2D
         AddChild(trigger);
     }
 
+    // コースの背景、足場、トゲ、ゴールを描画する。
     private void DrawCourse()
     {
         DrawRect(new Rect2(0, 0, 1920, 1080), new Color("#101a27"));
@@ -241,6 +251,7 @@ public partial class Workshop : Node2D
         Write("GOAL", 1731, 501, 22, PlayerColors[0]);
     }
 
+    // 残り時間、各プレイヤーの状態と操作案内、次の走行までのカウントダウンを描画する。
     private void DrawHud()
     {
         Color ink = new("#edf4f7");
@@ -281,6 +292,7 @@ public partial class Workshop : Node2D
         }
     }
 
+    // 表示用の状態名を返す。ゴール順位は、より早い物理フレームでゴールした人数に 1 を足して求める。
     private string StatusLabel(Runner runner) => runner.Status switch
     {
         Runner.Result.Finished => $"GOAL  #{1 + _players.Count(other =>
@@ -290,12 +302,14 @@ public partial class Workshop : Node2D
         _ => _phase == Phase.Starting ? "READY" : "RUNNING"
     };
 
+    // 文字列の幅を測り、画面の左右中央に配置する。
     private void Center(string label, float baseline, int size, Color color)
     {
         float width = ThemeDB.FallbackFont.GetStringSize(label, fontSize: size).X;
         Write(label, (1920 - width) / 2, baseline, size, color);
     }
 
+    // Godot の標準フォントで、指定した位置をベースラインの始点として文字列を描く。
     private void Write(string label, float x, float y, int size, Color color)
     {
         DrawString(ThemeDB.FallbackFont, new Vector2(x, y), label, fontSize: size, modulate: color);

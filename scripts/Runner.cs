@@ -14,6 +14,7 @@ public partial class Runner : CharacterBody2D
     public Result Status { get; private set; } // 走行中、脱落、ゴール、時間切れのいずれか。
     public ulong FinishFrame { get; private set; } // ゴールした物理フレーム番号。順位の比較に使う。
 
+    // 生成時に描画色と移動設定を受け取り、足場との当たり判定を設定する。
     internal void Configure(Color color, GameplaySettings settings)
     {
         _color = color;
@@ -28,6 +29,7 @@ public partial class Runner : CharacterBody2D
         });
     }
 
+    // 次のラウンドに向けて開始位置に戻し、移動・入力・走行結果を初期化する。
     public void Reset(Vector2 spawn)
     {
         Position = spawn;
@@ -43,6 +45,7 @@ public partial class Runner : CharacterBody2D
         QueueRedraw();
     }
 
+    // 走行中のジャンプ入力を受け付け、次の物理更新で処理できるように保持する。
     public void QueueJump()
     {
         if (Status != Result.Running)
@@ -52,6 +55,7 @@ public partial class Runner : CharacterBody2D
         _jumpBuffer = _settings.JumpBufferSeconds;
     }
 
+    // 走行中のプレイヤーに横移動、重力、ジャンプを適用し、衝突判定を伴う移動を行う。
     public void Advance(float direction, float delta)
     {
         if (Status != Result.Running)
@@ -85,6 +89,7 @@ public partial class Runner : CharacterBody2D
         QueueRedraw();
     }
 
+    // 走行結果を記録し、プレイヤーを停止して非表示にする。
     public void Resolve(Result result, ulong frame = 0)
     {
         // 接触判定と時間切れが重なっても、先に確定した結果を保持する。
@@ -97,6 +102,7 @@ public partial class Runner : CharacterBody2D
         Hide();
     }
 
+    // プレイヤー色と最後に入力した移動方向を反映してキャラクターを描画する。
     public override void _Draw()
     {
         DrawCircle(new Vector2(0, -20), 22, new Color(_color, 0.13f));

@@ -19,6 +19,7 @@ internal sealed class GameplaySettings
     public float RunSeconds { get; private init; } // 1 ラウンドの走行制限時間（秒）。
     public float ResultsSeconds { get; private init; } // 次のラウンドを始めるまで結果を表示する時間（秒）。
 
+    // JSON からゲーム設定を読み込んで検証する。読み込みや検証に失敗した場合は InvalidDataException を送出する。
     public static GameplaySettings Load()
     {
         using var file = FileAccess.Open(Path, FileAccess.ModeFlags.Read);
@@ -56,6 +57,7 @@ internal sealed class GameplaySettings
         }
     }
 
+    // 必須グループが JSON オブジェクトであることを確認して返す。
     private static JsonElement ReadSection(JsonElement root, string key)
     {
         if (!root.TryGetProperty(key, out var section))
@@ -67,6 +69,7 @@ internal sealed class GameplaySettings
         throw new InvalidDataException($"{Path} の '{key}' は JSON オブジェクトである必要があります。");
     }
 
+    // 必須項目を有限の数値として読み取り、項目ごとの条件を満たすことを確認する。
     private static float ReadNumber(JsonElement section, string group, string key, Predicate<float> valid, string expected)
     {
         if (!section.TryGetProperty(key, out var element))

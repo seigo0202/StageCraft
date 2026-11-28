@@ -15,11 +15,13 @@ internal sealed class RunnerInput
     private readonly float _deadzone; // スティックの中心付近で入力を無視するしきい値。
     private readonly int?[] _devices = new int?[Keyboard.Length]; // プレイヤーごとのコントローラー ID。未割り当ては null。
 
+    // 左スティックの横入力に使うデッドゾーンを設定する。
     public RunnerInput(float deadzone)
     {
         _deadzone = deadzone;
     }
 
+    // 接続したコントローラーを先頭の空き枠に割り当て、切断時にその枠を解放する。
     public void UpdateDevice(long device, bool connected)
     {
         // 切断した枠だけを空け、残りのコントローラーの割り当てを維持する。
@@ -38,6 +40,7 @@ internal sealed class RunnerInput
             _devices[free] = id;
     }
 
+    // キーボード、方向キー、左スティックの順に横移動の入力を調べ、-1 から 1 の値で返す。
     public float Direction(int player)
     {
         var keys = Keyboard[player];
@@ -57,6 +60,7 @@ internal sealed class RunnerInput
         return Mathf.Sign(axis) * magnitude;
     }
 
+    // ジャンプを押したプレイヤーの添字を返す。該当するプレイヤーがいなければ -1 を返す。
     public int JumpPlayer(InputEvent input)
     {
         if (input is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.A } button)
@@ -68,6 +72,7 @@ internal sealed class RunnerInput
         return -1;
     }
 
+    // 操作案内に表示する「GAMEPAD」またはキーボードの割り当てを返す。
     public string Label(int player)
     {
         if (_devices[player].HasValue)
