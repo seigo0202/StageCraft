@@ -14,6 +14,7 @@ public partial class Workshop : Node2D
         (new Rect2(1501, 610, 334, 38), "05")
     };
 
+    // 触れたプレイヤーが脱落するトゲの範囲。
     private static readonly Rect2[] Spikes =
     {
         new(333, 890, 45, 18),
@@ -21,7 +22,9 @@ public partial class Workshop : Node2D
         new(1382, 652, 45, 18)
     };
 
+    // ゴールの描画と接触判定に使う範囲。
     private static readonly Rect2 Goal = new(1730, 518, 74, 92);
+    // P1 から順に割り当てる、キャラクターと画面表示の色。
     private static readonly Color[] PlayerColors =
     {
         new("#6fe5d1"), new("#ffae72"), new("#b6a0ff"), new("#f6dc78")
@@ -29,17 +32,29 @@ public partial class Workshop : Node2D
 
     private enum Phase { Starting, Running, Results }
 
-    private readonly Runner[] _players = new Runner[PlayerColors.Length];
-    private GameplaySettings _settings;
-    private RunnerInput _input;
-    private Phase _phase;
-    private int _round;
-    private double _timeRemaining;
-    private double _phaseRemaining;
+    private readonly Runner[] _players = new Runner[PlayerColors.Length]; // 添字 0 が P1。
+    private GameplaySettings _settings; // 起動時に読み込んだゲームの調整値。
+    private RunnerInput _input; // プレイヤーごとのキー入力とコントローラー入力を取得する。
+    private Phase _phase; // カウントダウン中、走行中、結果表示中のいずれか。
+    private int _round; // 最初のラウンドは 1。開始するたびに増える。
+    private double _timeRemaining; // 走行の制限時間までの残り秒数。
+    private double _phaseRemaining; // カウントダウンまたは結果表示が終わるまでの残り秒数。
 
     public override void _Ready()
     {
-        _settings = GameplaySettings.Load();
+        try
+        {
+            _settings = GameplaySettings.Load();
+        }
+        catch (System.IO.InvalidDataException error)
+        {
+            GD.PushError($"ゲーム設定エラー: {error.Message}");
+            ProcessMode = ProcessModeEnum.Disabled;
+            Hide();
+            GetTree().Quit(1);
+            return;
+        }
+
         _input = new RunnerInput(_settings.StickDeadzone);
 
         foreach (var platform in Platforms)
@@ -71,7 +86,8 @@ public partial class Workshop : Node2D
 
     public override void _ExitTree()
     {
-        Input.JoyConnectionChanged -= OnJoyConnectionChanged;
+        if (_input is not null)
+            Input.JoyConnectionChanged -= OnJoyConnectionChanged;
     }
 
     public override void _Input(InputEvent input)
@@ -79,7 +95,7 @@ public partial class Workshop : Node2D
         if (_phase != Phase.Running)
             return;
 
-        int player = _input.JumpPlayer(input);
+        int player = _input.JumpPlayer(input); // 押したプレイヤーの添字。該当しなければ -1。
         if (player >= 0)
             _players[player].QueueJump();
     }
@@ -155,7 +171,7 @@ public partial class Workshop : Node2D
         // ゴールに近いスタート位置が毎回同じプレイヤーに当たらないようにする。
         for (int index = 0; index < _players.Length; index++)
         {
-            int startSlot = (index + _round - 1) % _players.Length;
+            int startSlot = (index + _round - 1) % _players.Length; // 左端を 0 とするスタート枠。
             _players[index].Reset(new Vector2(111 + 43 * startSlot, Platforms[0].Bounds.Position.Y));
         }
     }
@@ -234,14 +250,14 @@ public partial class Workshop : Node2D
         Write("STAGECRAFT  /  LOCAL RACE", 72, 56, 20, PlayerColors[0]);
         Write("Workshop", 68, 121, 60, ink);
         Write($"ROUND {_round:00}", 1400, 92, 27, muted);
-        int seconds = (int)System.Math.Ceiling(_timeRemaining);
+        int seconds = (int)System.Math.Ceiling(_timeRemaining); // 端数を切り上げ、時間切れまで 00:00 を表示しない。
         Write($"{seconds / 60:00}:{seconds % 60:00}", 1644, 110, 64, ink);
 
         for (int index = 0; index < _players.Length; index++)
         {
             Runner runner = _players[index];
             Color color = PlayerColors[index];
-            float x = 72 + index * 448;
+            float x = 72 + index * 448; // プレイヤーごとの情報欄の左端。
             DrawRect(new Rect2(x, 155, 432, 80), new Color("#182635"));
             DrawRect(new Rect2(x, 155, 4, 80), color);
             Write($"P{index + 1}", x + 20, 194, 29, color);

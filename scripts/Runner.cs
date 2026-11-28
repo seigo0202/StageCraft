@@ -4,15 +4,15 @@ public partial class Runner : CharacterBody2D
 {
     public enum Result { Running, Fallen, Finished, TimedOut }
 
-    private GameplaySettings _settings;
-    private bool _jumpRequested;
-    private float _coyoteTime;
-    private float _jumpBuffer;
-    private float _facing = 1f;
-    private Color _color;
+    private GameplaySettings _settings; // 全プレイヤーが共有する移動やジャンプの設定。
+    private bool _jumpRequested; // 次の物理更新で処理するジャンプ入力があるか。
+    private float _coyoteTime; // 足場を離れてからもジャンプできる残り秒数。
+    private float _jumpBuffer; // 着地前に押したジャンプ入力を保持する残り秒数。
+    private float _facing = 1f; // 描画時の向き。右は 1、左は -1。
+    private Color _color; // プレイヤーごとの描画色。
 
-    public Result Status { get; private set; }
-    public ulong FinishFrame { get; private set; }
+    public Result Status { get; private set; } // 走行中、脱落、ゴール、時間切れのいずれか。
+    public ulong FinishFrame { get; private set; } // ゴールした物理フレーム番号。順位の比較に使う。
 
     internal void Configure(Color color, GameplaySettings settings)
     {
@@ -59,8 +59,8 @@ public partial class Runner : CharacterBody2D
 
         bool grounded = IsOnFloor();
         _coyoteTime = grounded ? _settings.CoyoteSeconds : Mathf.Max(0f, _coyoteTime - delta);
-        float acceleration = _settings.Acceleration * (grounded ? 1f : _settings.AirControl);
-        Vector2 velocity = Velocity;
+        float acceleration = _settings.Acceleration * (grounded ? 1f : _settings.AirControl); // 空中補正を反映した横方向の加速度。
+        Vector2 velocity = Velocity; // 移動前に横方向と縦方向を更新する速度。
         velocity.X = Mathf.MoveToward(velocity.X, direction * _settings.Speed, acceleration * delta);
         velocity.Y += _settings.Gravity * delta;
 

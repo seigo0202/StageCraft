@@ -3,6 +3,7 @@ using Godot;
 
 internal sealed class RunnerInput
 {
+    // P1 から順に並べた、左移動・右移動・ジャンプの物理キー。
     private static readonly (Key Left, Key Right, Key Jump)[] Keyboard =
     {
         (Key.A, Key.D, Key.W),
@@ -11,8 +12,8 @@ internal sealed class RunnerInput
         (Key.Kp4, Key.Kp6, Key.Kp8)
     };
 
-    private readonly float _deadzone;
-    private readonly int?[] _devices = new int?[Keyboard.Length];
+    private readonly float _deadzone; // スティックの中心付近で入力を無視するしきい値。
+    private readonly int?[] _devices = new int?[Keyboard.Length]; // プレイヤーごとのコントローラー ID。未割り当ては null。
 
     public RunnerInput(float deadzone)
     {
@@ -23,7 +24,7 @@ internal sealed class RunnerInput
     {
         // 切断した枠だけを空け、残りのコントローラーの割り当てを維持する。
         int id = (int)device;
-        int assigned = Array.IndexOf(_devices, id);
+        int assigned = Array.IndexOf(_devices, id); // すでに割り当てられたプレイヤーの添字。未割り当ては -1。
 
         if (!connected)
         {
@@ -32,7 +33,7 @@ internal sealed class RunnerInput
             return;
         }
 
-        int free = Array.IndexOf(_devices, null);
+        int free = Array.IndexOf(_devices, null); // 最初に空いているプレイヤー枠。空きがなければ -1。
         if (assigned < 0 && free >= 0)
             _devices[free] = id;
     }
@@ -50,7 +51,7 @@ internal sealed class RunnerInput
         if (dpad != 0)
             return dpad;
 
-        float axis = Input.GetJoyAxis(id, JoyAxis.LeftX);
+        float axis = Input.GetJoyAxis(id, JoyAxis.LeftX); // 左スティックの横入力。左端が -1、右端が 1。
         // デッドゾーン外の入力を再マッピングし、倒し切ったときは最大速度を出せるようにする。
         float magnitude = Mathf.Clamp((Mathf.Abs(axis) - _deadzone) / (1f - _deadzone), 0f, 1f);
         return Mathf.Sign(axis) * magnitude;
