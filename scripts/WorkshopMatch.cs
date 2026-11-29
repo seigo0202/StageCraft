@@ -21,6 +21,7 @@ public partial class Workshop
 		_round = 0;
 		ResetScores();
 		ClearParts();
+		_pulses.Clear();
 		foreach (Runner runner in _players)
 		{
 			runner.Reset(Vector2.Zero);
@@ -34,7 +35,7 @@ public partial class Workshop
 		bool escape = input is InputEventKey { PhysicalKeycode: Key.Escape, Pressed: true, Echo: false };
 		bool building = _phase == Phase.Building;
 		int confirm = building ? _input.PlacePlayer(input) : _input.JumpPlayer(input);
-		int cancel = building ? _input.SkipPlacementPlayer(input) : _input.CancelPlayer(input);
+		int cancel = building ? _input.CancelPlacementPlayer(input) : _input.CancelPlayer(input);
 
 		switch (_phase)
 		{
@@ -42,6 +43,7 @@ public partial class Workshop
 				if (SkipLobby)
 				{
 					_participants = new[] { 0 };
+					_joinedWithPad[0] = input is InputEventJoypadButton;
 					StartMatch();
 				}
 				else
@@ -73,7 +75,7 @@ public partial class Workshop
 	{
 		ResetMatch();
 		foreach (int slot in _participants)
-			_players[slot].SetColor(SlotColor(slot));
+			_players[slot].SetAppearance(_actorIndices[slot], SlotColor(slot));
 		StartBuild();
 	}
 

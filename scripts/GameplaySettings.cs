@@ -21,9 +21,12 @@ internal sealed class GameplaySettings
 	public float RunSeconds { get; private init; } // 1 ラウンドの走行制限時間（秒）。
 	public float ResultsSeconds { get; private init; } // 次のラウンドを始めるまで結果を表示する時間（秒）。
 	public MatchRules Match { get; private init; }
+	public GimmickRules Gimmicks { get; private init; }
 
 	internal sealed record MatchRules(int Rounds, float ResultsSeconds,
 		int GoalPoints, int FirstPoints, int HazardPoints, int HazardCap);
+
+	internal sealed record GimmickRules(float TravelDistance, float TravelSpeed, float BarCycleSeconds, float BreakDelay);
 
 	// JSON からゲーム設定を読み込んで検証する。読み込みや検証に失敗した場合は InvalidDataException を送出する。
 	public static GameplaySettings Load()
@@ -55,13 +58,25 @@ internal sealed class GameplaySettings
 				CountdownSeconds = ReadNumber(round, "round", "countdown_seconds", value => value >= 0 && value < int.MaxValue, $"0 以上 {int.MaxValue} 未満の数値"),
 				RunSeconds = ReadNumber(round, "round", "run_seconds", value => value > 0 && value < int.MaxValue, $"0 より大きく {int.MaxValue} 未満の数値"),
 				ResultsSeconds = ReadNumber(round, "round", "results_seconds", value => value >= 0 && value < int.MaxValue, $"0 以上 {int.MaxValue} 未満の数値"),
-				Match = ReadMatchRules(json.RootElement)
+				Match = ReadMatchRules(json.RootElement),
+				Gimmicks = ReadGimmickRules(json.RootElement)
 			};
 		}
 		catch (JsonException error)
 		{
 			throw new InvalidDataException($"{Path} に JSON の構文エラーがあります。{error.Message}", error);
 		}
+	}
+
+	private static GimmickRules ReadGimmickRules(JsonElement root)
+	{
+		if (!root.TryGetProperty("gimmicks", out _))
+			return new GimmickRules(128, 64, 2.5f, 0.55f);
+
+		var section = ReadSection(root, "gimmicks");
+		float Positive(string key) => ReadNumber(section, "gimmicks", key, value => value > 0, "0 より大きい数値");
+		return new GimmickRules(Positive("moving_distance_px"), Positive("moving_speed_px_per_second"),
+			Positive("bar_cycle_seconds"), Positive("break_delay_seconds"));
 	}
 
 	private static MatchRules ReadMatchRules(JsonElement root)

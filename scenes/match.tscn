@@ -1,15 +1,18 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/Workshop.cs" id="1"]
 [ext_resource type="Resource" path="res://stages/workshop.tres" id="2"]
 [ext_resource type="FontFile" path="res://assets/fonts/NotoSansJP-Regular.otf" id="3"]
 [ext_resource type="Resource" path="res://stages/wall_jump.tres" id="4"]
 [ext_resource type="Script" path="res://scripts/StageDefinition.cs" id="5"]
+[ext_resource type="Resource" path="res://stages/terraces.tres" id="6"]
+[ext_resource type="Texture2D" path="res://assets/theater/circus-actors.png" id="7"]
 
 [node name="Workshop" type="Node2D"]
 script = ExtResource("1")
 MatchMode = true
 SkipLobby = true
 Stage = ExtResource("2")
-AdditionalStages = Array[ExtResource("5")]([ExtResource("4")])
+AdditionalStages = Array[ExtResource("5")]([ExtResource("4"), ExtResource("6")])
 InterfaceFont = ExtResource("3")
+CastAtlas = ExtResource("7")

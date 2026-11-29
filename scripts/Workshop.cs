@@ -11,6 +11,7 @@ public partial class Workshop : Node2D
 	[Export] public StageDefinition Stage { get; set; }
 	[Export] public Godot.Collections.Array<StageDefinition> AdditionalStages { get; set; } = new();
 	[Export] public Font InterfaceFont { get; set; }
+	[Export] public Texture2D CastAtlas { get; set; }
 
 	private readonly Runner[] _players = new Runner[PlayerColors.Length]; // 添字 0 が P1。
 	private GameplaySettings _settings; // 起動時に読み込んだゲームの調整値。
@@ -40,20 +41,28 @@ public partial class Workshop : Node2D
 
 		_input = new RunnerInput(_settings.StickDeadzone);
 		GetWindow().Title = "ステージクラフト";
+		TextureFilter = TextureFilterEnum.LinearWithMipmaps;
 
+		CreateFeedback();
+		if (MatchMode)
+			CreateReconnectOverlay();
 		CreateCourse();
 
 		for (int index = 0; index < _players.Length; index++)
 		{
 			var runner = new Runner { Name = $"Player{index + 1}" };
-			runner.Configure(PlayerColors[index], _settings);
+			runner.Configure(index, PlayerColors[index], _settings, CastAtlas);
+			runner.OnFeedback = PlayFeedback;
 			_players[index] = runner;
 			AddChild(runner);
 		}
 
 		Input.JoyConnectionChanged += OnJoyConnectionChanged;
 		foreach (int device in Input.GetConnectedJoypads())
+		{
+			_connectedPads.Add(device);
 			_input.UpdateDevice(device, true);
+		}
 
 		if (MatchMode)
 			ShowTitle();
@@ -73,6 +82,12 @@ public partial class Workshop : Node2D
 		if (_input is null)
 			return;
 
+		if (AwaitingGamepad)
+		{
+			HandleReconnectInput(input);
+			return;
+		}
+
 		if (_phase == Phase.Running)
 			HandleRaceInput(input);
 		else if (MatchMode)
@@ -81,6 +96,10 @@ public partial class Workshop : Node2D
 
 	public override void _PhysicsProcess(double delta)
 	{
+		if (AwaitingGamepad)
+			return;
+
+		AdvanceFeedback((float)delta);
 		if (_phase == Phase.Running)
 			AdvanceRace(delta);
 		else if (MatchMode)
@@ -98,6 +117,9 @@ public partial class Workshop : Node2D
 		if (MatchMode)
 			DrawMatch();
 		else
+		{
+			DrawFeedback();
 			DrawPracticeHud();
+		}
 	}
 }

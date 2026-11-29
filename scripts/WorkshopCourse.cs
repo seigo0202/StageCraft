@@ -28,9 +28,11 @@ public partial class Workshop
         AddTrigger(_stage.Goal, Runner.Result.Finished);
     }
 
-    private StaticBody2D AddSolidPlatform(Rect2 bounds, Node2D parent = null)
+    private StaticBody2D AddSolidPlatform(Rect2 bounds, Node2D parent = null, bool moving = false)
     {
-        var body = new StaticBody2D { CollisionLayer = 1, CollisionMask = 0 };
+        StaticBody2D body = moving ? new AnimatableBody2D { SyncToPhysics = false } : new StaticBody2D();
+        body.CollisionLayer = 1;
+        body.CollisionMask = 0;
         body.AddChild(CreateShape(bounds));
         (parent ?? this).AddChild(body);
         return body;
@@ -61,6 +63,12 @@ public partial class Workshop
     // コースの背景、足場、トゲ、ゴールを描画する。
     private void DrawCourse()
     {
+        if (HasTheater)
+        {
+            DrawTheaterCourse();
+            return;
+        }
+
         DrawRect(new Rect2(0, 0, 1920, 1080), new Color("#101a27"));
 
         Color grid = new("#192636");

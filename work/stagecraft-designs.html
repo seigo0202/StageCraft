@@ -1,0 +1,94 @@
+<div id="stagecraft-designs" class="viz-carousel" aria-label="StageCraft のアート方向性" data-previous-label="前の案" data-next-label="次の案">
+  <section data-variant="おもちゃ工房">
+    <div class="sc-game sc-toys">
+      <header><strong>ワークショップ</strong><span>第2 / 5ラウンド</span><span class="sc-turn">P2 の配置</span></header>
+      <div class="sc-course" role="img" aria-label="木の積み木と青いバネを並べた、机の上のコース">
+        <i class="sc-ledge sc-start"></i><i class="sc-ledge sc-middle"></i><i class="sc-ledge sc-high"></i>
+        <i class="sc-runner">P2</i><i class="sc-ghost"></i><i class="sc-goal">ゴール</i>
+        <span class="sc-placement">✓ 置けます</span>
+      </div>
+      <div class="sc-palette" aria-label="ギミック一覧"></div>
+    </div>
+  </section>
+  <section data-variant="設計図アトリエ" hidden>
+    <div class="sc-game sc-blueprint">
+      <header><strong>ワークショップ</strong><span>第2 / 5ラウンド</span><span class="sc-turn">P2 の配置</span></header>
+      <div class="sc-course" role="img" aria-label="方眼紙の目盛りと点線で置ける範囲を示した設計図のコース">
+        <i class="sc-ledge sc-start"></i><i class="sc-ledge sc-middle"></i><i class="sc-ledge sc-high"></i>
+        <i class="sc-runner">P2</i><i class="sc-ghost"></i><i class="sc-goal">ゴール</i>
+        <span class="sc-placement">✓ 置けます</span>
+      </div>
+      <div class="sc-palette" aria-label="ギミック一覧"></div>
+    </div>
+  </section>
+  <section data-variant="スタント番組" hidden>
+    <div class="sc-game sc-stunt">
+      <header><strong>ワークショップ</strong><span>第2 / 5ラウンド</span><span class="sc-turn">P2 の配置</span></header>
+      <div class="sc-course" role="img" aria-label="照明に照らされた競技セットと、発光するコースの縁">
+        <i class="sc-ledge sc-start"></i><i class="sc-ledge sc-middle"></i><i class="sc-ledge sc-high"></i>
+        <i class="sc-runner">P2</i><i class="sc-ghost"></i><i class="sc-goal">ゴール</i>
+        <span class="sc-placement">✓ 置けます</span>
+      </div>
+      <div class="sc-palette" aria-label="ギミック一覧"></div>
+    </div>
+  </section>
+</div>
+<style>
+  #stagecraft-designs .sc-game { position: relative; display: grid; grid-template-rows: auto minmax(230px, 1fr) auto; min-height: 386px; overflow: hidden; background: var(--game); color: var(--ink); font-family: system-ui, sans-serif; }
+  #stagecraft-designs header { display: flex; justify-content: space-between; align-items: center; gap: .3rem 1rem; flex-wrap: wrap; padding: .65rem 1rem; background: var(--panel); }
+  #stagecraft-designs header strong { font-weight: 500; }
+  #stagecraft-designs .sc-turn { color: var(--turn-ink); background: var(--turn); padding: .2rem .65rem; }
+  #stagecraft-designs .sc-course { position: relative; min-width: 0; overflow: hidden; background: var(--course); }
+  #stagecraft-designs .sc-course i { position: absolute; font-style: normal; }
+  #stagecraft-designs .sc-ledge { display: block; height: 16px; background: var(--ledge); border-top: 3px solid var(--edge); box-sizing: border-box; box-shadow: var(--ledge-shadow); }
+  #stagecraft-designs .sc-start { left: 4%; bottom: 18%; width: 28%; }
+  #stagecraft-designs .sc-middle { left: 40%; bottom: 33%; width: 23%; }
+  #stagecraft-designs .sc-high { left: 71%; bottom: 49%; width: 24%; }
+  #stagecraft-designs .sc-goal { left: 75%; bottom: calc(49% + 16px); padding: .35rem .45rem; border: 2px solid var(--goal); color: var(--ink); background: var(--panel); }
+  #stagecraft-designs .sc-runner { left: 14%; bottom: calc(18% + 16px); color: var(--turn-ink); background: var(--turn); padding: .35rem .4rem; border-radius: var(--runner-radius); }
+  #stagecraft-designs .sc-ghost { left: 39%; bottom: 62%; width: 26%; height: 15%; border: 2px dashed var(--valid); color: var(--valid); }
+  #stagecraft-designs .sc-ghost::after { content: ""; display: block; position: absolute; left: 6%; top: 38%; width: 42%; height: 25%; background: currentColor; }
+  #stagecraft-designs .sc-placement { position: absolute; left: 40%; bottom: calc(77% + 6px); color: var(--ink); background: var(--panel); padding: .15rem .45rem; }
+  #stagecraft-designs .sc-palette { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .35rem; padding: .55rem; background: var(--panel); }
+  #stagecraft-designs .sc-part { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem; min-height: 54px; text-align: center; padding: .2rem; background: var(--tile); color: var(--ink); border: 2px solid transparent; }
+  #stagecraft-designs .sc-part.chosen { border-color: var(--goal); }
+  #stagecraft-designs .sc-mark { display: block; width: 25px; height: 13px; color: var(--part); background: currentColor; }
+  #stagecraft-designs .sc-spike { color: var(--danger); clip-path: polygon(0 100%,18% 0,33% 100%,50% 0,67% 100%,82% 0,100% 100%); }
+  #stagecraft-designs .sc-spring { clip-path: polygon(15% 0,85% 0,85% 20%,40% 43%,75% 58%,75% 78%,20% 100%,15% 80%,50% 62%,25% 46%,25% 31%,59% 20%,15% 20%); }
+  #stagecraft-designs .sc-moving { clip-path: polygon(0 34%,66% 34%,66% 0,100% 50%,66% 100%,66% 66%,0 66%); }
+  #stagecraft-designs .sc-bar { color: var(--danger); transform: rotate(-25deg); height: 6px; margin: 3.5px 0; }
+  #stagecraft-designs .sc-break { clip-path: polygon(0 10%,48% 10%,39% 59%,45% 88%,0 88%,0 10%,56% 10%,100% 10%,100% 88%,53% 88%,47% 60%); }
+  #stagecraft-designs .sc-toys { --game:#ead0a4; --ink:#342113; --panel:#ffe9c6; --course:repeating-linear-gradient(0deg,#d6a675 0 35px,#c7996c 36px,#dfb686 37px 39px); --ledge:#9e6438; --edge:#6b421e; --ledge-shadow:0 5px 0 #73462638; --turn:#e9863c; --turn-ink:#251007; --valid:#224f2d; --goal:#256658; --tile:#f2d2a0; --part:#205b66; --danger:#a62c25; --runner-radius:8px; }
+  #stagecraft-designs .sc-toys .sc-ledge { border-radius: 3px 3px 6px 6px; }
+  #stagecraft-designs .sc-blueprint { grid-template: auto 1fr / minmax(0, 1fr) 160px; --game:#102749; --ink:#eef6fc; --panel:#152e51; --course:linear-gradient(#8bc5e12b 1px, transparent 1px) 0 0 / 18px 18px,linear-gradient(90deg,#8bc5e12b 1px, transparent 1px) 0 0 / 18px 18px,#15385d; --ledge:#245c85; --edge:#91d3fa; --ledge-shadow:none; --turn:#9fd9f1; --turn-ink:#102749; --valid:#c7f29a; --goal:#a8e8ff; --tile:#19385e; --part:#b5eaff; --danger:#ffac82; --runner-radius:2px; }
+  #stagecraft-designs .sc-blueprint header { grid-column: 1 / -1; border-bottom: 1px solid #446781; }
+  #stagecraft-designs .sc-blueprint .sc-palette { grid-template-columns: repeat(2,minmax(0,1fr)); align-content: center; border-left: 1px solid #446781; }
+  #stagecraft-designs .sc-stunt { grid-template-rows:auto auto minmax(230px,1fr); --game:#17182a; --ink:#f5f5ff; --panel:#252237; --course:radial-gradient(ellipse at 23% 0%,#4e3159,transparent 56%),radial-gradient(ellipse at 74% 0%,#225575,transparent 64%),#13182d; --ledge:#34334e; --edge:#9aebff; --ledge-shadow:0 -2px 13px #80ddff54; --turn:#ffb151; --turn-ink:#281500; --valid:#a5f7c4; --goal:#ffd374; --tile:#332e4a; --part:#acebff; --danger:#ff97a3; --runner-radius:3px; }
+  #stagecraft-designs .sc-stunt .sc-palette { grid-row: 2; }
+  #stagecraft-designs .sc-stunt .sc-course { grid-row: 3; }
+  @media (max-width: 520px) {
+    #stagecraft-designs .sc-game, #stagecraft-designs .sc-blueprint { grid-template: auto minmax(180px,1fr) auto / minmax(0,1fr); min-height: 402px; }
+    #stagecraft-designs .sc-blueprint .sc-palette, #stagecraft-designs .sc-palette { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    #stagecraft-designs .sc-stunt { grid-template-rows: auto auto minmax(180px,1fr); }
+  }
+</style>
+<script>
+{
+  const root = document.getElementById("stagecraft-designs");
+  const parts = [
+    ["通常足場", "flat"], ["トゲ", "spike"], ["バネ", "spring"],
+    ["動く足場", "moving"], ["回転バー", "bar"], ["壊れる足場", "break"]
+  ];
+  for (const palette of root.querySelectorAll(".sc-palette")) {
+    for (const [label, shape] of parts) {
+      const tile = document.createElement("span");
+      tile.className = shape === "moving" ? "sc-part chosen" : "sc-part";
+      const mark = document.createElement("i");
+      mark.className = "sc-mark sc-" + shape;
+      mark.setAttribute("aria-hidden", "true");
+      tile.append(mark, label);
+      palette.append(tile);
+    }
+  }
+}
+</script>

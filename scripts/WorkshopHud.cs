@@ -6,11 +6,17 @@ using Godot;
 
 public partial class Workshop
 {
-    private static readonly Color Ink = new("#edf4f7");
-    private static readonly Color Muted = new("#a9bdc9");
-    private static readonly Color Panel = new("#0c1520");
-    private static readonly Color Card = new("#182635");
-    private static readonly Color Border = new("#405566");
+    private sealed record InterfacePalette(Color Ink, Color Muted, Color Panel, Color Card, Color Border);
+    private static readonly InterfacePalette StandardUi = new(
+        new("#edf4f7"), new("#a9bdc9"), new("#0c1520"), new("#182635"), new("#405566"));
+    private static readonly InterfacePalette TheaterUi = new(
+        new("#fff1d2"), new("#ddc2a3"), new("#382824"), new("#514039"), new("#a57a59"));
+    private InterfacePalette Ui => HasTheater ? TheaterUi : StandardUi;
+    private Color Ink => Ui.Ink;
+    private Color Muted => Ui.Muted;
+    private Color Panel => Ui.Panel;
+    private Color Card => Ui.Card;
+    private Color Border => Ui.Border;
     private static readonly Color Valid = new("#6fe5d1");
     private static readonly Color Invalid = new("#ff896f");
     private Font TextFont => InterfaceFont ?? ThemeDB.FallbackFont;
@@ -18,7 +24,7 @@ public partial class Workshop
     private void DrawMatch()
     {
         foreach (PlacedPart part in _parts)
-            DrawPart(part.Kind, part.Pose, SlotColor(part.Owner));
+            DrawPlacedPart(part);
 
         switch (_phase)
         {
@@ -29,10 +35,12 @@ public partial class Workshop
                 DrawLobby();
                 return;
             case Phase.Building:
-                DrawPlacement();
+                if (_placingPart)
+                    DrawPlacement();
                 break;
         }
 
+        DrawFeedback();
         DrawMatchHud();
         if (_phase is Phase.Results or Phase.MatchResults)
             DrawResults(_phase == Phase.MatchResults);
@@ -62,9 +70,10 @@ public partial class Workshop
             Color color = SlotColor(slot);
             DrawRect(new Rect2(x, 166, 432, 71), Card);
             DrawRect(new Rect2(x, 166, 4, 71), color);
-            Write($"P{slot + 1}", x + 18, 211, 29, color);
+            Write($"P{slot + 1}", x + 15, 210, 22, color);
+            CircusCast.Draw(this, CastAtlas, _actorIndices[slot], new Vector2(x + 65, 224), new Vector2(40, 48));
             string state = _phase == Phase.Building
-                ? i < _buildTurn ? "配置終了" : i == _buildTurn ? "配置中" : "手番待ち"
+                ? i < _buildTurn ? "配置終了" : i == _buildTurn ? (_placingPart ? "配置中" : "選択中") : "手番待ち"
                 : RaceStatus(slot);
             Write(state, x + 92, 209, 22, Ink);
             Write($"{TotalPoints(slot)} 点", x + 302, 209, 22, Muted);

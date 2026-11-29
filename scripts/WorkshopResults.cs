@@ -16,11 +16,13 @@ public partial class Workshop
     }
 
     private readonly Score[] _scores = { new(), new(), new(), new() };
-    private int _roundsWithoutGoal;
+    private int _roundsFailed;
+    private int _roundFinishers;
 
     private void ResetScores()
     {
-        _roundsWithoutGoal = 0;
+        _roundsFailed = 0;
+        _roundFinishers = 0;
         for (int slot = 0; slot < _scores.Length; slot++)
             _scores[slot] = new Score();
     }
@@ -28,7 +30,9 @@ public partial class Workshop
     private void FinishMatchRound()
     {
         var finishers = _participants.Where(slot => _players[slot].Status == Runner.Result.Finished).ToArray();
-        _roundsWithoutGoal = finishers.Length == 0 ? _roundsWithoutGoal + 1 : 0;
+        _roundFinishers = finishers.Length;
+        if (_roundFinishers == 0)
+            _roundsFailed++;
         ulong firstFrame = finishers.Length == 0 ? 0 : finishers.Min(slot => _players[slot].FinishFrame);
         var rules = _settings.Match;
         foreach (int slot in _participants)
@@ -36,7 +40,7 @@ public partial class Workshop
             Runner runner = _players[slot];
             Score score = _scores[slot];
             score.HazardPoints = Math.Min(rules.HazardCap, rules.HazardPoints * _participants.Count(other =>
-                other != slot && _players[other].Cause == Runner.FallCause.PlacedSpikes && _players[other].HazardOwner == slot));
+                other != slot && _players[other].Status == Runner.Result.Fallen && _players[other].HazardOwner == slot));
             score.RoundPoints = score.HazardPoints;
 
             if (runner.Status == Runner.Result.Finished)
@@ -100,6 +104,8 @@ public partial class Workshop
         string footer = final
             ? "A / × / Enter で再戦  　B / ○ / Esc でタイトルへ"
             : $"{(_round == _settings.Match.Rounds ? "試合結果" : "次のラウンド")}まで {Seconds(_phaseRemaining)} 秒";
-        Center(footer, 816, 23, Muted);
+        Center(final ? $"全員ゴール失敗  {_roundsFailed} / {_round} ラウンド"
+            : $"ゴール  {_roundFinishers} / {_participants.Length} 人", 796, 21, Ink);
+        Center(footer, 834, 23, Muted);
     }
 }

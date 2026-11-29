@@ -6,15 +6,22 @@ using Godot;
 
 public partial class Workshop
 {
-    private enum PartKind { Platform, Spikes, Spring }
+    private enum PartKind { Platform, Spikes, Spring, MovingPlatform, RotatingBar, BreakablePlatform }
 
-    private sealed record PlacedPart(PartKind Kind, PartPose Pose, int Owner, StaticBody2D Body);
+    private sealed record PlacedPart(PartKind Kind, PartPose Pose, int Owner, StaticBody2D Body)
+    {
+        public double MotionTime;
+        public double? BreakTime;
+        public bool Broken => BreakTime is <= 0;
+    }
 
     private const int GridSize = 16;
+    private static readonly PartKind[] BuildParts = Enum.GetValues<PartKind>();
 
     private readonly List<PlacedPart> _parts = new();
-    private PartKind[] _candidates = Array.Empty<PartKind>();
-    private int _candidateIndex;
+    private int _partIndex;
+    private bool _placingPart;
+    private bool _reverseMotion;
     private int _quarterTurns;
     private int _buildTurn;
     private double _cursorRepeat;
@@ -22,21 +29,40 @@ public partial class Workshop
     private Vector2 _lastCursorDirection;
 
     private int BuildPlayer => _participants[_buildTurn];
-    private PartKind CurrentPart => _candidates[_candidateIndex];
+    private PartKind CurrentPart => BuildParts[_partIndex];
 
     private void HandleBuildInput(InputEvent input, int confirm, int cancel)
     {
         if (confirm == BuildPlayer)
-            TryPlacePart();
-        else if (cancel == BuildPlayer)
-            NextBuildTurn();
-        else if (_input.RotatePlacementPlayer(input) == BuildPlayer)
-            _quarterTurns = (_quarterTurns + 1) % 4;
-        else
         {
-            int change = _input.CycleDirection(input, BuildPlayer);
-            if (change != 0)
-                _candidateIndex = Mathf.PosMod(_candidateIndex + change, _candidates.Length);
+            if (_placingPart)
+                TryPlacePart();
+            else
+            {
+                _placingPart = true;
+                _cursorRepeat = 0.18;
+            }
+        }
+        else if (cancel == BuildPlayer)
+        {
+            if (_placingPart)
+                _placingPart = false;
+            else
+                NextBuildTurn();
+        }
+        else if (_placingPart)
+        {
+            int turn = _input.PlacementRotation(input, BuildPlayer);
+            if (turn == 0)
+                return;
+
+            if (!_input.FastPlacement(BuildPlayer))
+                _quarterTurns = Mathf.PosMod(_quarterTurns + turn, 4);
+            else if (CurrentPart is PartKind.MovingPlatform or PartKind.RotatingBar)
+                _reverseMotion = !_reverseMotion;
+            else if (CurrentPart is PartKind.Spikes or PartKind.Spring
+                && (_quarterTurns % 2 == 1) == (turn < 0))
+                _quarterTurns = (_quarterTurns + 2) % 4;
         }
     }
 
@@ -50,12 +76,9 @@ public partial class Workshop
 
     private void BeginBuildTurn()
     {
-        // 候補が足場・トゲ・バネの3種だけなので、通常時は表示順を抽選する。
-        _candidates = _roundsWithoutGoal >= 3
-            ? new[] { PartKind.Platform, PartKind.Spring }
-            : new[] { PartKind.Platform, PartKind.Spikes, PartKind.Spring };
-        Random.Shared.Shuffle(_candidates.AsSpan());
-        _candidateIndex = 0;
+        _partIndex = 0;
+        _placingPart = false;
+        _reverseMotion = false;
         _quarterTurns = 0;
         _cursor = _stage.InitialCursor;
         _lastCursorDirection = Vector2.Zero;
@@ -76,11 +99,21 @@ public partial class Workshop
         Vector2 axis = _input.CursorDirection(BuildPlayer, allowArrowKeys: SkipLobby);
         var direction = new Vector2(
             Mathf.Abs(axis.X) > 0.25f ? Mathf.Sign(axis.X) : 0,
-            Mathf.Abs(axis.Y) > 0.25f ? Mathf.Sign(axis.Y) : 0);
+            _placingPart && Mathf.Abs(axis.Y) > 0.25f ? Mathf.Sign(axis.Y) : 0);
         _cursorRepeat -= delta;
         if (direction != Vector2.Zero && (direction != _lastCursorDirection || _cursorRepeat <= 0))
         {
-            _cursor = (_cursor + direction * GridSize).Clamp(_stage.BuildArea.Position, _stage.BuildArea.End);
+            if (_placingPart)
+            {
+                float step = _input.FastPlacement(BuildPlayer) ? GridSize * 2 : GridSize;
+                _cursor = (_cursor + direction * step).Clamp(_stage.BuildArea.Position, _stage.BuildArea.End);
+            }
+            else
+            {
+                _partIndex = Mathf.PosMod(_partIndex + (int)direction.X, BuildParts.Length);
+                _quarterTurns = 0;
+                _reverseMotion = false;
+            }
             _cursorRepeat = direction == _lastCursorDirection ? 0.045 : 0.18;
         }
         _lastCursorDirection = direction;
@@ -93,15 +126,26 @@ public partial class Workshop
         if (status is not null)
             return;
 
-        StaticBody2D body = kind is PartKind.Platform or PartKind.Spring ? AddSolidPlatform(pose.Bounds) : null;
+        StaticBody2D body = kind switch
+        {
+            PartKind.MovingPlatform => AddSolidPlatform(pose.Bounds, moving: true),
+            PartKind.Platform or PartKind.Spring or PartKind.BreakablePlatform => AddSolidPlatform(pose.Bounds),
+            _ => null
+        };
         _parts.Add(new PlacedPart(kind, pose, BuildPlayer, body));
+        PlayFeedback(Feedback.Placement, pose.Bounds.GetCenter(), SlotColor(BuildPlayer));
         NextBuildTurn();
     }
 
     private void ClearParts()
     {
         foreach (PlacedPart part in _parts)
-            part.Body?.QueueFree();
+        {
+            if (part.Body is null)
+                continue;
+            RemoveChild(part.Body);
+            part.Body.QueueFree();
+        }
         _parts.Clear();
     }
 }

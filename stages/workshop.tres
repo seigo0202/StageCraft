@@ -1,11 +1,13 @@
-[gd_resource type="Resource" script_class="StageDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="StageDefinition" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/StageDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://assets/theater/workshop-backdrop.png" id="2"]
 
 [resource]
 script = ExtResource("1")
 DisplayName = "ワークショップ"
-Description = "段差とトゲを越えてゴールを目指すコース"
+Description = "旅のサーカス団が組み立てた舞台。木の足場を渡って幕の向こうへ"
+TheaterBackdrop = ExtResource("2")
 Platforms = Array[Rect2]([Rect2(72, 908, 343, 44), Rect2(452, 850, 218, 32), Rect2(719, 790, 218, 32), Rect2(985, 730, 207, 32), Rect2(1241, 670, 211, 32), Rect2(1501, 610, 334, 38)])
 Spikes = Array[Rect2]([Rect2(333, 890, 45, 18), Rect2(868, 772, 45, 18), Rect2(1382, 652, 45, 18)])
 StartArea = Rect2(72, 789, 212, 119)

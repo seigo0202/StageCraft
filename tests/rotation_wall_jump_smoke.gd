@@ -30,13 +30,17 @@ func _run() -> void:
 		return
 	if not _select(0, PLATFORM):
 		return
-	_press_button(1, JOY_BUTTON_X)
+	_press_button(1, JOY_BUTTON_RIGHT_SHOULDER)
 	if not _require(workshop.get("_quarterTurns") == 0, "only the active player can rotate"):
 		return
 	for expected in [1, 2, 3, 0, 1]:
 		_press_key(KEY_E)
 		if not _require(workshop.get("_quarterTurns") == expected, "rotation wraps after four presses"):
 			return
+	_press_button(0, JOY_BUTTON_LEFT_SHOULDER)
+	if not _require(workshop.get("_quarterTurns") == 0, "L1 rotates counterclockwise"):
+		return
+	_press_button(0, JOY_BUTTON_RIGHT_SHOULDER)
 
 	workshop.set("_cursor", Vector2(928, 512))
 	_press_button(0, JOY_BUTTON_A)
@@ -47,7 +51,7 @@ func _run() -> void:
 
 	if not _select(1, SPIKES):
 		return
-	_press_button(1, JOY_BUTTON_X)
+	_press_button(1, JOY_BUTTON_RIGHT_SHOULDER)
 	workshop.set("_cursor", Vector2(928, 704))
 	_press_button(1, JOY_BUTTON_A)
 	if not _require(workshop.get("BuildPlayer") == 1, "sideways spikes require a supporting wall"):
@@ -58,7 +62,7 @@ func _run() -> void:
 	if not _select(2, SPRING):
 		return
 	for step in range(3):
-		_press_button(2, JOY_BUTTON_X)
+		_press_button(2, JOY_BUTTON_RIGHT_SHOULDER)
 	workshop.set("_cursor", Vector2(448, 864))
 	_press_button(2, JOY_BUTTON_A)
 	var wall_spring: CollisionShape2D = workshop.get_child(-1).get_child(0)
@@ -69,7 +73,7 @@ func _run() -> void:
 	if not _select(3, SPRING):
 		return
 	for step in range(2):
-		_press_button(3, JOY_BUTTON_X)
+		_press_button(3, JOY_BUTTON_RIGHT_SHOULDER)
 	workshop.set("_cursor", Vector2(608, 880))
 	_press_button(3, JOY_BUTTON_A)
 	var ceiling_spring: CollisionShape2D = workshop.get_child(-1).get_child(0)
@@ -128,11 +132,9 @@ func _run() -> void:
 	quit()
 
 func _select(slot: int, target: int) -> bool:
-	for attempt in range(3):
-		if workshop.get("BuildPlayer") == slot and workshop.get("CurrentPart") == target:
-			return true
-		_press_button(slot, JOY_BUTTON_RIGHT_SHOULDER)
-	return _require(false, "wanted part is available for the active player")
+	workshop.set("_partIndex", target)
+	_press_button(slot, JOY_BUTTON_A)
+	return _require(workshop.get("_placingPart") and workshop.get("CurrentPart") == target, "part is held for placement")
 
 func _press_button(device: int, button: JoyButton) -> void:
 	for pressed in [true, false]:

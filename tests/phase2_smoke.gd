@@ -10,6 +10,7 @@ const MATCH_RESULTS := 6
 const PLATFORM := 0
 const SPIKES := 1
 const SPRING := 2
+const ROTATING_BAR := 4
 const PLACED_SPIKES := 3
 
 var workshop: Node2D
@@ -40,6 +41,7 @@ func _run() -> void:
 	if not _require(_phase() == BUILD and workshop.get("_round") == 1, "four ready players start round one"):
 		return
 
+	_press(0, JOY_BUTTON_A)
 	var cursor: Vector2 = workshop.get("_cursor")
 	_send_button(0, JOY_BUTTON_DPAD_RIGHT, true)
 	await physics_frame
@@ -129,10 +131,15 @@ func _run() -> void:
 				"placed objects persist between rounds"):
 			return
 		if round_number == 5:
-			for attempt in range(3):
-				if not _require(workshop.get("CurrentPart") != SPIKES, "three races with no finish remove spikes"):
-					return
-				_press(0, JOY_BUTTON_RIGHT_SHOULDER)
+			for attempt in range(2):
+				_send_button(0, JOY_BUTTON_DPAD_LEFT, true)
+				await physics_frame
+				await physics_frame
+				_send_button(0, JOY_BUTTON_DPAD_LEFT, false)
+				await physics_frame
+				await physics_frame
+			if not _require(workshop.get("CurrentPart") == ROTATING_BAR, "hazards remain available after three missed rounds"):
+				return
 		if round_number == 2:
 			# Wait longer than the former turn and placement deadlines.
 			for frame in range(1920):
@@ -205,7 +212,7 @@ func _run() -> void:
 	_key(KEY_UP)
 	if not _require(_phase() == BUILD, "two ready players can start with non-consecutive slots"):
 		return
-	_key(KEY_X)
+	_key(KEY_B)
 	_key(KEY_DELETE)
 	if not _require(runners[0].visible and runners[2].visible and not runners[1].visible and not runners[3].visible,
 			"only the joined slots participate in the race"):
@@ -223,6 +230,7 @@ func _check_debug_start() -> bool:
 		debug_scene.free()
 		return _require(false, "the default match skips the lobby")
 	var initial_cursor: Vector2 = debug_scene.get("_cursor")
+	_key(KEY_SPACE)
 	for movement in [[KEY_W, -16], [KEY_S, 16], [KEY_UP, -16], [KEY_DOWN, 16]]:
 		var previous_cursor: Vector2 = debug_scene.get("_cursor")
 		_send_key(movement[0], true)
@@ -237,10 +245,6 @@ func _check_debug_start() -> bool:
 	if not _require(debug_scene.get("_cursor") == initial_cursor, "vertical keys return the cursor to its starting point"):
 		debug_scene.free()
 		return false
-	for attempt in range(3):
-		if debug_scene.get("CurrentPart") == PLATFORM:
-			break
-		_key(KEY_R)
 	_key(KEY_SPACE)
 	var starts_with_p1_only: bool = debug_scene.get("_phase") != BUILD and debug_scene.get_node("Player1").visible
 	for slot in range(2, 5):
@@ -259,11 +263,10 @@ func _wait_for(expected: int, frames: int, message: String) -> bool:
 	return _require(_phase() == expected, message)
 
 func _select(slot: int, target: int) -> bool:
-	for attempt in range(3):
-		if workshop.get("CurrentPart") == target:
-			return true
-		_press(slot, JOY_BUTTON_RIGHT_SHOULDER)
-	return _require(false, "candidate is available in the current turn")
+	workshop.set("_partIndex", target)
+	if not workshop.get("_placingPart"):
+		_press(slot, JOY_BUTTON_A)
+	return _require(workshop.get("_placingPart") and workshop.get("CurrentPart") == target, "part is held for placement")
 
 func _press(device: int, button: JoyButton) -> void:
 	_send_button(device, button, true)

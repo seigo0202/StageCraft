@@ -24,16 +24,17 @@ internal sealed class RunnerInput
 		(Key.Kp7, Key.Kp3, Key.Kp0)
 	};
 
-	private static readonly (Key Up, Key Down, Key Confirm, Key Skip, Key Rotate)[] PlacementKeys =
+	private static readonly (Key Up, Key Down, Key Confirm, Key Back, Key Left, Key Right, Key Fast)[] PlacementKeys =
 	{
-		(Key.W, Key.S, Key.Space, Key.X, Key.E),
-		(Key.I, Key.K, Key.H, Key.N, Key.U),
-		(Key.Up, Key.Down, Key.Enter, Key.Delete, Key.Pageup),
-		(Key.Kp8, Key.Kp2, Key.Kp5, Key.Kp0, Key.Kp9)
+		(Key.W, Key.S, Key.Space, Key.B, Key.Q, Key.E, Key.Shift),
+		(Key.I, Key.K, Key.H, Key.N, Key.Y, Key.U, Key.O),
+		(Key.Up, Key.Down, Key.Enter, Key.Delete, Key.Home, Key.End, Key.Pageup),
+		(Key.Kp8, Key.Kp2, Key.Kp5, Key.Kp0, Key.Kp7, Key.Kp9, Key.Kp3)
 	};
 
 	public int DeviceSlot(int id) => Array.IndexOf(_devices, id);
 	public bool HasGamepad(int slot) => _devices[slot].HasValue;
+	public void AssignDevice(int slot, int id) => _devices[slot] = id;
 
 	public Vector2 CursorDirection(int slot, bool allowArrowKeys)
 	{
@@ -64,8 +65,20 @@ internal sealed class RunnerInput
 
 	public int CancelPlayer(InputEvent input) => MatchButtonPlayer(input, JoyButton.B, slot => MatchKeys[slot].Cancel);
 	public int PlacePlayer(InputEvent input) => MatchButtonPlayer(input, JoyButton.A, slot => PlacementKeys[slot].Confirm);
-	public int SkipPlacementPlayer(InputEvent input) => MatchButtonPlayer(input, JoyButton.B, slot => PlacementKeys[slot].Skip);
-	public int RotatePlacementPlayer(InputEvent input) => MatchButtonPlayer(input, JoyButton.X, slot => PlacementKeys[slot].Rotate);
+	public int CancelPlacementPlayer(InputEvent input) =>
+		input is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Backspace }
+			? 0 : MatchButtonPlayer(input, JoyButton.B, slot => PlacementKeys[slot].Back);
+
+	public int PlacementRotation(InputEvent input, int slot)
+	{
+		if (MatchButtonPlayer(input, JoyButton.LeftShoulder, index => PlacementKeys[index].Left) == slot)
+			return -1;
+		return MatchButtonPlayer(input, JoyButton.RightShoulder, index => PlacementKeys[index].Right) == slot ? 1 : 0;
+	}
+
+	public bool FastPlacement(int slot) => Input.IsPhysicalKeyPressed(PlacementKeys[slot].Fast)
+		|| (_devices[slot] is int id && (Input.IsJoyButtonPressed(id, JoyButton.X)
+			|| Input.GetJoyAxis(id, JoyAxis.TriggerRight) > 0.5f));
 
 	private int MatchButtonPlayer(InputEvent input, JoyButton button, Func<int, Key> keyForSlot)
 	{
@@ -161,10 +174,10 @@ internal sealed class RunnerInput
 
 	public string PlacementLabel(int slot, bool allowArrowKeys) => slot switch
 	{
-		0 when allowArrowKeys => "上下 W / S、左右 A / D（矢印キーも可）  　Q / R 候補切替  　E 回転  　Space 配置  　X スキップ",
-		0 => "上下 W / S、左右 A / D  　Q / R 候補切替  　E 回転  　Space 配置  　X スキップ",
-		1 => "IJKL 移動  　Y / O 候補切替  　U 回転  　H 配置  　N スキップ",
-		2 => "矢印キー 移動  　Home / End 候補切替  　Page Up 回転  　Enter 配置  　Delete スキップ",
-		_ => "テンキー 8 / 4 / 2 / 6 移動  　7 / 3 候補切替  　9 回転  　5 配置  　0 スキップ"
+		0 when allowArrowKeys => "WASD / 矢印キー  　Space 決定  　B / Backspace 戻る  　Q / E 回転  　Shift 高速・反転",
+		0 => "WASD  　Space 決定  　B / Backspace 戻る  　Q / E 回転  　Shift 高速・反転",
+		1 => "IJKL  　H 決定  　N 戻る  　Y / U 回転  　O 高速・反転",
+		2 => "矢印キー  　Enter 決定  　Delete 戻る  　Home / End 回転  　Page Up 高速・反転",
+		_ => "テンキー 8 / 4 / 2 / 6  　5 決定  　0 戻る  　7 / 9 回転  　3 高速・反転"
 	};
 }

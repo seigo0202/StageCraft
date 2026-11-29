@@ -5,7 +5,7 @@ using Godot;
 
 public partial class Workshop
 {
-    private readonly record struct PartPose(Rect2 Bounds, Vector2 Normal)
+    private readonly record struct PartPose(Rect2 Bounds, Vector2 Normal, bool ReverseMotion = false)
     {
         public float Width => Normal.X == 0 ? Bounds.Size.X : Bounds.Size.Y;
         public float Depth => Normal.X == 0 ? Bounds.Size.Y : Bounds.Size.X;
@@ -16,14 +16,20 @@ public partial class Workshop
             + new Vector2(-Normal.Y, Normal.X) * across;
     }
 
+    private static Vector2 PartDimensions(PartKind kind) => kind switch
+    {
+        PartKind.Platform => new(96, 16),
+        PartKind.Spikes => new(32, 16),
+        PartKind.Spring => new(32, 12),
+        PartKind.MovingPlatform => new(96, 16),
+        PartKind.RotatingBar => BarSize,
+        PartKind.BreakablePlatform => new(80, 16),
+        _ => throw new System.ArgumentOutOfRangeException(nameof(kind))
+    };
+
     private PartPose PartPreview(PartKind kind, out string status)
     {
-        Vector2 dimensions = kind switch
-        {
-            PartKind.Platform => new(96, 16),
-            PartKind.Spikes => new(32, 16),
-            _ => new(32, 12)
-        };
+        Vector2 dimensions = PartDimensions(kind);
         Vector2 normal = _quarterTurns switch
         {
             0 => Vector2.Up,
@@ -32,9 +38,10 @@ public partial class Workshop
             _ => Vector2.Left
         };
         Vector2 size = normal.X == 0 ? dimensions : new Vector2(dimensions.Y, dimensions.X);
-        Rect2 bounds = new(_cursor + normal * dimensions.Y / 2 - size / 2, size);
+        Vector2 center = kind == PartKind.RotatingBar ? _cursor : _cursor + normal * dimensions.Y / 2;
+        Rect2 bounds = new(center - size / 2, size);
 
-        if (kind != PartKind.Platform)
+        if (kind is PartKind.Spikes or PartKind.Spring)
         {
             if (!TrySnapAttachment(bounds, normal, out Rect2 attached))
             {
@@ -44,17 +51,19 @@ public partial class Workshop
             bounds = attached;
         }
 
-        if (!_stage.BuildArea.Encloses(bounds))
+        var pose = new PartPose(bounds, normal, _reverseMotion);
+        Rect2 reserved = ReservedBounds(kind, pose);
+        if (!_stage.BuildArea.Encloses(reserved))
             status = "配置範囲の外です";
-        else if (_stage.ProtectedAreas.Any(area => area.Intersects(bounds)))
+        else if (_stage.ProtectedAreas.Any(area => OverlapsPart(kind, pose, area)))
             status = "保護範囲には置けません";
-        else if (_stage.Platforms.Any(platform => platform.Intersects(bounds))
-            || _stage.Spikes.Any(spikes => spikes.Intersects(bounds))
-            || _parts.Any(part => part.Pose.Bounds.Intersects(bounds)))
+        else if (_stage.Platforms.Any(platform => OverlapsPart(kind, pose, platform))
+            || _stage.Spikes.Any(spikes => OverlapsPart(kind, pose, spikes))
+            || _parts.Any(part => PartsOverlap(kind, pose, part)))
             status = "他の足場やパーツと重なっています";
         else
             status = null;
-        return new PartPose(bounds, normal);
+        return pose;
     }
 
     private bool TrySnapAttachment(Rect2 bounds, Vector2 normal, out Rect2 attached)

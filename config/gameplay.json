@@ -1,27 +1,33 @@
 {
   "movement": {
-    "speed_px_per_second": 260,
-    "jump_velocity_px_per_second": -440,
-    "gravity_px_per_second_squared": 1100,
-    "acceleration_px_per_second_squared": 2200,
-    "air_control_multiplier": 0.8,
-    "coyote_seconds": 0.1,
-    "jump_buffer_seconds": 0.1
+	"speed_px_per_second": 260,
+	"jump_velocity_px_per_second": -440,
+	"gravity_px_per_second_squared": 1100,
+	"acceleration_px_per_second_squared": 2200,
+	"air_control_multiplier": 0.8,
+	"coyote_seconds": 0.1,
+	"jump_buffer_seconds": 0.1
   },
   "input": {
-    "stick_deadzone": 0.22
+	"stick_deadzone": 0.22
   },
   "round": {
-    "countdown_seconds": 3,
-    "run_seconds": 75,
-    "results_seconds": 3
+	"countdown_seconds": 3,
+	"run_seconds": 75,
+	"results_seconds": 3
+  },
+  "gimmicks": {
+	"moving_distance_px": 128,
+	"moving_speed_px_per_second": 64,
+	"bar_cycle_seconds": 2.5,
+	"break_delay_seconds": 0.55
   },
   "match": {
-    "rounds": 5,
-    "results_seconds": 10,
-    "goal_points": 2,
-    "first_points": 1,
-    "hazard_points": 1,
-    "hazard_cap": 2
+	"rounds": 5,
+	"results_seconds": 10,
+	"goal_points": 2,
+	"first_points": 1,
+	"hazard_points": 1,
+	"hazard_cap": 2
   }
 }

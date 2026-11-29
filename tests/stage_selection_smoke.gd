@@ -39,7 +39,7 @@ func _run() -> void:
 		return
 	# End on results after one race so stage switching can be tested again.
 	workshop.set("_round", 5)
-	_press(KEY_X)
+	_press(KEY_B)
 	if not _require(runner.position == Vector2(138, 928), "the chosen stage supplies the spawn"):
 		return
 	for frame in range(200):

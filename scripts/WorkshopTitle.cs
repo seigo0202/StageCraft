@@ -52,7 +52,7 @@ public partial class Workshop
 
     private void DrawTitle()
     {
-        DrawRect(new Rect2(0, 0, 1920, 1080), new Color(Panel, 0.7f));
+        DrawRect(new Rect2(0, 0, 1920, 1080), new Color(Panel, HasTheater ? 0.36f : 0.7f));
         DrawPanel(new Rect2(436, 238, 1048, 600));
         Center("ステージクラフト", 400, 100, Ink);
         string description = SkipLobby
@@ -69,5 +69,10 @@ public partial class Workshop
 
         DrawRect(new Rect2(694, 711, 532, 72), Card);
         Center(SkipLobby ? "はじめる   P1の A / × または Enter" : "はじめる   A / × / Enter", 757, 27, Valid);
+        if (HasTheater)
+        {
+            for (int slot = 0; slot < PlayerColors.Length; slot++)
+                CircusCast.Draw(this, CastAtlas, slot, new Vector2(681 + slot * 186, 945), new Vector2(99, 93));
+        }
     }
 }

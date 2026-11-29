@@ -5,8 +5,9 @@ using Godot;
 public partial class Runner : CharacterBody2D
 {
 	public enum Result { Running, Fallen, Finished, TimedOut }
-	public enum FallCause { None, OutOfBounds, FixedSpikes, PlacedSpikes }
+	public enum FallCause { None, OutOfBounds, FixedSpikes, PlacedSpikes, RotatingBar }
 	private static readonly Vector2 BodySize = new(28, 38);
+	private static readonly Vector2 ActorDrawSize = new(48, 54);
 	private const float WallJumpControlLockSeconds = 0.13f;
 
 	private GameplaySettings _settings; // 全プレイヤーが共有する移動やジャンプの設定。
@@ -16,22 +17,35 @@ public partial class Runner : CharacterBody2D
 	private float _wallJumpLock; // 壁を蹴った直後に横方向の速度を保つ残り秒数。
 	private float _facing = 1f; // 描画時の向き。右は 1、左は -1。
 	private Color _color; // プレイヤーごとの描画色。
+	private Texture2D _castAtlas;
+	private int _actor;
+	private int _slot;
+	private float _stepTime;
 
 	public Result Status { get; private set; } // 走行中、脱落、ゴール、時間切れのいずれか。
 	public ulong FinishFrame { get; private set; } // ゴールした物理フレーム番号。順位の比較に使う。
 	public FallCause Cause { get; private set; }
 	public int HazardOwner { get; private set; } = -1;
 	internal Rect2 HitBounds => new(Position - new Vector2(BodySize.X / 2, BodySize.Y), BodySize);
-	internal void SetColor(Color color) => _color = color;
+	internal void SetAppearance(int actor, Color color)
+	{
+		_actor = actor;
+		_color = color;
+		QueueRedraw();
+	}
+	internal System.Action<Workshop.Feedback, Vector2, Color> OnFeedback { get; set; }
 
 	// 生成時に描画色と移動設定を受け取り、足場との当たり判定を設定する。
-	internal void Configure(Color color, GameplaySettings settings)
+	internal void Configure(int slot, Color color, GameplaySettings settings, Texture2D castAtlas)
 	{
-		_color = color;
+		_slot = slot;
+		_castAtlas = castAtlas;
+		SetAppearance(slot, color);
 		_settings = settings;
 		// 足元を座標の原点にし、プレイヤー同士は接触しても押し合わない。
 		CollisionLayer = 2;
 		CollisionMask = 1;
+		PlatformOnLeave = PlatformOnLeaveEnum.DoNothing;
 		AddChild(new CollisionShape2D
 		{
 			Shape = new RectangleShape2D { Size = BodySize },
@@ -50,6 +64,7 @@ public partial class Runner : CharacterBody2D
 		_wallJumpLock = 0;
 		_jumpRequested = false;
 		_facing = 1;
+		_stepTime = 0;
 		Status = Result.Running;
 		FinishFrame = 0;
 		Cause = FallCause.None;
@@ -101,6 +116,7 @@ public partial class Runner : CharacterBody2D
 			}
 			_jumpBuffer = 0;
 			_coyoteTime = 0;
+			OnFeedback?.Invoke(Workshop.Feedback.Jump, Position, _color);
 		}
 		else
 		{
@@ -110,6 +126,8 @@ public partial class Runner : CharacterBody2D
 
 		Velocity = velocity;
 		MoveAndSlide();
+		if (IsOnFloor())
+			_stepTime = Mathf.Abs(Velocity.X) >= 18 ? _stepTime + delta : 0;
 		QueueRedraw();
 	}
 
@@ -136,6 +154,9 @@ public partial class Runner : CharacterBody2D
 		Cause = cause;
 		HazardOwner = owner;
 		Velocity = Vector2.Zero;
+		if (result is Result.Finished or Result.Fallen)
+			OnFeedback?.Invoke(result == Result.Finished ? Workshop.Feedback.Goal : Workshop.Feedback.Fall,
+				HitBounds.GetCenter(), _color);
 		Hide();
 	}
 
@@ -150,11 +171,25 @@ public partial class Runner : CharacterBody2D
 	// プレイヤー色と最後に入力した移動方向を反映してキャラクターを描画する。
 	public override void _Draw()
 	{
-		DrawCircle(new Vector2(0, -20), 22, new Color(_color, 0.13f));
-		DrawRect(new Rect2(-14, -35, 28, 32), _color);
-		DrawRect(new Rect2(-11, -32, 22, 14), new Color("#131e2b"));
-		DrawRect(new Rect2(_facing * 4 - 2, -29, 4, 6), Colors.White);
-		DrawRect(new Rect2(-14, -7, 10, 7), _color.Darkened(0.24f));
-		DrawRect(new Rect2(4, -7, 10, 7), _color.Darkened(0.24f));
+		if (_castAtlas is null)
+		{
+			DrawCircle(new Vector2(0, -20), 22, new Color(_color, 0.13f));
+			DrawRect(new Rect2(-14, -35, 28, 32), _color);
+			DrawRect(new Rect2(-11, -32, 22, 14), new Color("#131e2b"));
+			DrawRect(new Rect2(_facing * 4 - 2, -29, 4, 6), Colors.White);
+			DrawRect(new Rect2(-14, -7, 10, 7), _color.Darkened(0.24f));
+			DrawRect(new Rect2(4, -7, 10, 7), _color.Darkened(0.24f));
+			return;
+		}
+
+		bool stride = _stepTime % 0.22f >= 0.11f || (!IsOnFloor() && Mathf.Abs(Velocity.Y) > 0);
+		DrawSetTransform(Vector2.Zero, scale: new Vector2(_facing, 1));
+		CircusCast.Draw(this, _castAtlas, _actor, Vector2.Zero, ActorDrawSize, stride);
+		DrawSetTransform(Vector2.Zero);
+
+		var badge = new Rect2(-12, -ActorDrawSize.Y - 19, 24, 16);
+		DrawRect(badge, new Color("#332320"));
+		DrawLine(badge.Position, new Vector2(badge.End.X, badge.Position.Y), _color, 2);
+		DrawString(ThemeDB.FallbackFont, badge.Position + new Vector2(4, 12), $"P{_slot + 1}", fontSize: 12, modulate: _color);
 	}
 }

@@ -7,6 +7,7 @@ public partial class StageDefinition : Resource
 {
     [Export] public string DisplayName { get; set; } = "";
     [Export] public string Description { get; set; } = "";
+    [Export] public Texture2D TheaterBackdrop { get; set; }
     [Export] public Godot.Collections.Array<Rect2> Platforms { get; set; } = new();
     [Export] public Godot.Collections.Array<Rect2> Spikes { get; set; } = new();
     [Export] public Rect2 StartArea { get; set; }

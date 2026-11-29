@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StageDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/StageDefinition.cs" id="1"]
+
+[resource]
+script = ExtResource("1")
+DisplayName = "段丘コース"
+Description = "低い谷を越え、段丘を登ってゴールへ"
+Platforms = Array[Rect2]([Rect2(96, 900, 329, 48), Rect2(480, 842, 255, 32), Rect2(788, 900, 232, 44), Rect2(1072, 824, 228, 32), Rect2(1346, 752, 204, 32), Rect2(1604, 700, 236, 38)])
+StartArea = Rect2(96, 782, 220, 118)
+SpawnPoints = PackedVector2Array(138, 900, 181, 900, 224, 900, 267, 900)
+Goal = Rect2(1730, 608, 74, 92)
+BuildArea = Rect2(32, 288, 1856, 688)
+InitialCursor = Vector2(624, 752)
+ProtectedAreas = Array[Rect2]([Rect2(96, 770, 220, 130), Rect2(352, 734, 223, 166), Rect2(665, 724, 220, 176), Rect2(944, 716, 229, 184), Rect2(1220, 644, 231, 180), Rect2(1472, 592, 232, 160), Rect2(1704, 584, 132, 116)])

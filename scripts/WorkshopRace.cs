@@ -23,6 +23,7 @@ public partial class Workshop
 
     private void PrepareRace(int[] slots)
     {
+        ResetGimmicks();
         _timeRemaining = _settings.RunSeconds;
         _phaseRemaining = _settings.CountdownSeconds;
         _phase = _phaseRemaining > 0 ? Phase.Starting : Phase.Running;
@@ -57,6 +58,7 @@ public partial class Workshop
 
     private void AdvanceRace(double delta)
     {
+        AdvanceGimmicks(delta);
         _timeRemaining = Math.Max(0, _timeRemaining - delta);
         int[] slots = RaceSlots;
         foreach (int slot in slots)
@@ -113,6 +115,11 @@ public partial class Workshop
                 runner.Resolve(Runner.Result.Fallen, cause: Runner.FallCause.PlacedSpikes, owner: part.Owner);
                 return;
             }
+            if (part.Kind == PartKind.RotatingBar && BarTouches(part, bounds))
+            {
+                runner.Resolve(Runner.Result.Fallen, cause: Runner.FallCause.RotatingBar, owner: part.Owner);
+                return;
+            }
         }
 
         if (_stage.Goal.Intersects(bounds))
@@ -126,10 +133,12 @@ public partial class Workshop
             KinematicCollision2D collision = runner.GetSlideCollision(i);
             if (collision.GetCollider() is not StaticBody2D body)
                 continue;
-            PlacedPart spring = _parts.Find(part => part.Kind == PartKind.Spring && part.Body == body);
-            if (spring is not null && collision.GetNormal().Dot(spring.Pose.Normal) > 0.9f)
+            PlacedPart part = _parts.Find(other => other.Body == body);
+            if (part?.Kind == PartKind.BreakablePlatform && collision.GetNormal().Dot(Vector2.Up) > 0.9f)
+                part.BreakTime ??= _settings.Gimmicks.BreakDelay;
+            if (part?.Kind == PartKind.Spring && collision.GetNormal().Dot(part.Pose.Normal) > 0.9f)
             {
-                runner.Bounce(spring.Pose.Normal);
+                runner.Bounce(part.Pose.Normal);
                 return;
             }
         }
