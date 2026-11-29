@@ -15,5 +15,13 @@
     "countdown_seconds": 3,
     "run_seconds": 75,
     "results_seconds": 3
+  },
+  "match": {
+    "rounds": 5,
+    "results_seconds": 10,
+    "goal_points": 2,
+    "first_points": 1,
+    "hazard_points": 1,
+    "hazard_cap": 2
   }
 }

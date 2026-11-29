@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StageDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/StageDefinition.cs" id="1"]
+
+[resource]
+script = ExtResource("1")
+DisplayName = "壁ジャンプ練習場"
+Description = "壁に向かって跳び、空中でもう一度ジャンプして3段の壁を登ろう"
+Platforms = Array[Rect2]([Rect2(96, 928, 1712, 48), Rect2(510, 808, 270, 120), Rect2(780, 688, 275, 240), Rect2(1055, 568, 455, 360)])
+StartArea = Rect2(96, 810, 220, 118)
+SpawnPoints = PackedVector2Array(138, 928, 181, 928, 224, 928, 267, 928)
+Goal = Rect2(1230, 476, 74, 92)
+BuildArea = Rect2(32, 288, 1856, 688)
+InitialCursor = Vector2(384, 848)
+ProtectedAreas = Array[Rect2]([Rect2(96, 804, 220, 124), Rect2(414, 704, 240, 224), Rect2(684, 584, 240, 224), Rect2(959, 464, 240, 224), Rect2(1210, 444, 114, 124)])
